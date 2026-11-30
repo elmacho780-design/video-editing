@@ -5,11 +5,12 @@
    duplicates, no offset), and no two consecutive output frames of the take may be identical where the source frames differ.
 3. Is the sound in sync? The cross-correlation of the final audio with the source audio must peak at 0 ms.
 Optional: --compare other.mp4 [frames] measures another encode of the same take the same way (e.g. a simulation of the old pipeline).
-Run from the project folder: $LIB/.venv/bin/python tools/fidelity.py [renders/hml-weekend-reel.mp4] [--compare file.mp4 N]"""
+The source is flipped back (hflip) before comparing, as in tools/composite.sh.
+Run from the project folder: $LIB/.venv/bin/python tools/fidelity.py [renders/hml-tap-reel.mp4] [--compare file.mp4 N]"""
 import sys, subprocess, numpy as np
-W, H, NSRC = 1080, 1920, 934
+W, H, NSRC = 1080, 1920, 848
 FS = W * H
-args = sys.argv[1:]; final = args[0] if args and not args[0].startswith('--') else 'renders/hml-phrases2-reel.mp4'
+args = sys.argv[1:]; final = args[0] if args and not args[0].startswith('--') else 'renders/hml-tap-reel.mp4'
 
 def pipe(cmd):
     return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=FS * 4)
@@ -22,7 +23,7 @@ gray = ['-f', 'rawvideo', '-pix_fmt', 'gray', '-']
 psnr = lambda a, b, m: 10 * np.log10(255 ** 2 / max(((a[m].astype(np.float32) - b[m]) ** 2).mean(), 1e-6))
 
 def measure(path, n, with_mask=True):
-    src = frames(pipe(['ffmpeg', '-nostdin', '-i', 'src/take.mov', '-frames:v', str(n)] + gray))
+    src = frames(pipe(['ffmpeg', '-nostdin', '-i', 'src/take.mov', '-vf', 'hflip', '-frames:v', str(n)] + gray))
     out = frames(pipe(['ffmpeg', '-nostdin', '-i', path, '-frames:v', str(n)] + gray))
     ova = frames(pipe(['ffmpeg', '-nostdin', '-i', 'out/overlay.mkv', '-vf', 'alphaextract', '-frames:v', str(n)] + gray)) if with_mask else None
     res, prev_s, prev_o, align_bad, frozen = [], None, None, [], []
@@ -55,10 +56,10 @@ print(f'   PSNR on untouched pixels: mean {v.mean():.1f} dB, min {v.min():.1f} d
 print(f'2. frame order: {len(align_bad)} misplaced frames {align_bad[:5]}; {len(frozen)} frozen frames {frozen[:10]}')
 sr = 8000
 def audio(path):
-    b = subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-i', path, '-af', 'pan=mono|c0=c0', '-ar', str(sr), '-t', '30', '-f', 'f32le', '-'], capture_output=True).stdout
+    b = subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-i', path, '-af', 'pan=mono|c0=c0', '-ar', str(sr), '-t', '28', '-f', 'f32le', '-'], capture_output=True).stdout
     return np.frombuffer(b, np.float32)
 x, y = audio('src/take.mov'), audio(final); L = min(len(x), len(y)); x, y = x[:L] - x[:L].mean(), y[:L] - y[:L].mean()
-lag = np.argmax(np.correlate(y[sr * 2:sr * 28], x[sr * 2 - 400:sr * 28 + 400], 'valid')) - 400
+lag = np.argmax(np.correlate(y[sr * 2:sr * 26], x[sr * 2 - 400:sr * 26 + 400], 'valid')) - 400
 print(f'3. audio sync: offset {lag * 1000 / sr:+.1f} ms')
 n = subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames,r_frame_rate', '-of', 'csv=p=0', final], capture_output=True, text=True).stdout.strip()
 print(f'   output frames, rate: {n}')
