@@ -17,7 +17,7 @@ It is one 28.3 s selfie take, edited with our usual process: a board of three lo
 - **The beats:**
   - **The hook, on the first frame:** the blueprint card carries her question, with a drawn tap that drips:
     - "ХҮМҮҮС НАДААС АСУУДАГ:"
-    - "Энэ кранийг яаж янзалдаг вэ?"
+    - "Энэ крантыг яаж янзалдаг вэ?"
 
     Each word lights up amber as she says it, so the card is the caption for the opening.
   - **"мэдэхгүй":** a МЭДЭХГҮЙ stamp slams onto the card.
@@ -51,12 +51,12 @@ It is one 28.3 s selfie take, edited with our usual process: a board of three lo
 ## For Batu to check
 
 - **All the Mongolian on screen.** It is Claude's reading of the transcript.
-- **"кранийг":** the transcript has "karantiig" and Whisper hears something like "карандааг". The file name says it is the tap.
+- **"крантыг":** Batu confirmed the word is "крант" (with a t). His transcript has "karantiig", and he writes ы as "ii" (as in "sariin" for сарын), so it reads as "крантыг". The first cut said "кранийг" and was fixed.
 - **"та бүхэн":** she says it ("гэвэл та бүхэн манай дээр…") but the transcript does not have it. It is captioned.
 - **"элсэлт авч эхэллээ":** Whisper hears something closer to "элсэлтээ авч эхэллээ".
 - **"мэдээлэл авахыг хүсвэл":** she says it quickly, and Whisper barely hears "хүсвэл". The caption follows the transcript.
 - **Claude's own words on the cards:**
-  - "ЗУРАГ 1 · КРАН" (figure 1: tap)
+  - "ЗУРАГ 1 · КРАНТ" (figure 1: tap)
   - "МАНАЙ ДЭЭР ИРЭЭРЭЙ" (her words, shortened)
   - "АЖЛЫН ЗАХИАЛГА № 12" (work order no. 12)
   - "англи хэлний бүх ангиуд"

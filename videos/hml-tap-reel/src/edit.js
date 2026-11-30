@@ -2,7 +2,7 @@
 // One uncut 28.3 s selfie take, flipped back in tools/composite.sh (the "Shapes" poster reads the right way); the check frames in
 // frames/ are flipped the same way. The graphics live in the free band above her head (y 230-610: her head never rises above
 // about y 620) and the captions sit over her top (y 1190), clear of the bottom 380 px and the right 140 px.
-//  0.0  the blueprint card is there from the first frame (the hook): "Хүмүүс надаас асуудаг: Энэ кранийг яаж янзалдаг вэ?", each
+//  0.0  the blueprint card is there from the first frame (the hook): "Хүмүүс надаас асуудаг: Энэ крантыг яаж янзалдаг вэ?", each
 //       word lighting up as she says it, with a drawn tap that drips
 //  6.65 "мэдэхгүй": a rubber stamp, МЭДЭХГҮЙ, slams onto the card
 //  7.45 "харин": the card is pulled away and amber hazard tape sweeps across the top
@@ -23,7 +23,7 @@ const NAVY = '#14295a', ORANGE = '#f2581f', AMBER = '#ffb02e';
 // the cues, in source seconds (speech onsets from tools/align.py and the take's own pauses)
 export const T = {
   kick: [2.05, 2.36, 2.70],                 // Хүмүүс надаас асуудаг:
-  q: [3.66, 3.84, 4.18, 4.62, 5.06],         // Энэ кранийг яаж янзалдаг вэ?
+  q: [3.66, 3.84, 4.18, 4.62, 5.06],         // Энэ крантыг яаж янзалдаг вэ?
   stamp1: 6.65,                             // юу ч мэдэхгүй
   turn: 7.45,                               // Аан, харин
   tag1: 9.09, tick1: 10.69,                 // англи хэлний түвшинг яаж ахиулах вэ
@@ -121,12 +121,12 @@ function hook(t) {
   if (t > T.turn + 0.6) return '';
   const out = easeIn((t - T.turn) / 0.45), dx = -1250 * out, r = -1.5 - 9 * out, sy = shake(t, T.stamp1);
   const kick = ['ХҮМҮҮС', 'НАДААС', 'АСУУДАГ:'].map((s, i) => word(t, s, T.kick[i], '#b9c6e4')).join('');
-  const q = ['Энэ', 'кранийг', 'яаж', 'янзалдаг', 'вэ?'].map((s, i) => word(t, s, T.q[i], '#fff'));
+  const q = ['Энэ', 'крантыг', 'яаж', 'янзалдаг', 'вэ?'].map((s, i) => word(t, s, T.q[i], '#fff'));
   const card = `<div class="bp" style="left:70px;top:240px;width:820px;height:300px">
       <div class="k" style="left:44px;top:42px">${kick}</div>
       <div class="t" style="left:44px;top:96px;width:600px;font-size:58px;white-space:nowrap">${q[0]} ${q[1]} ${q[2]}<br>${q[3]} ${q[4]}</div>
       <div class="abs" style="left:628px;top:40px;width:160px;height:184px">${ICON.tap('#fff', 7, drip(t))}</div>
-      <div class="lbl" style="left:618px;top:252px">ЗУРАГ 1 · КРАН</div></div>`;
+      <div class="lbl" style="left:588px;top:252px">ЗУРАГ 1 · КРАНТ</div></div>`;
   const tape = `<div class="hz" style="left:-30px;top:206px;width:400px;transform:rotate(-7deg)"></div>`;
   return `<div class="layer" style="transform:translate(${dx.toFixed(1)}px,${sy.toFixed(1)}px) rotate(${r.toFixed(2)}deg);transform-origin:480px 400px">${card}${tape}`
     + stamp(t, T.stamp1, 'МЭДЭХГҮЙ', 170, 392, -8) + `</div>`;
