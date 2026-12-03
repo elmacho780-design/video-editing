@@ -105,6 +105,7 @@ for i, p in enumerate(['D5', 'F#5', 'A5', 'D6']): n(se + 0.05 + 0.05 * i, 'harp'
 sw = CUE['swap']
 for i, p in enumerate(['G5', 'A5', 'B5', 'D6', 'G6']): n(sw - 0.12 + 0.04 * i, 'xylophone', p, 0.5, 0.22 - 0.015 * i, 0.2)
 n(CUE['s1'], 'marimba', 'C5', 0.8, 0.24, 0.2); n(CUE['s2'], 'marimba', 'E5', 0.8, 0.24, 0.2)
+n(CUE['w1'], 'glockenspiel', 'E6', 1.0, 0.2, 0.25)                                    # the weekday times written in
 n(CUE['h1'], 'glockenspiel', 'G5', 1.0, 0.22, 0.25); n(CUE['h2'], 'glockenspiel', 'A5', 1.0, 0.22, 0.25)
 n(CUE['ph1'], 'marimba', 'D5', 0.8, 0.28, 0.2); n(CUE['ph2'], 'marimba', 'F#5', 0.8, 0.28, 0.2)
 # the end: "Амжилт хүсье" resolves to G and rings out

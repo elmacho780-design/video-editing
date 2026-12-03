@@ -27,7 +27,8 @@ export const T = {
   kang: 15.38, hippo: 16.80, stamp: 21.08, sub: 24.63, hl3: 26.55,                         // "Кангару", "Хиппо", "нээчихсэн", "бэлдэх", "шинээр элсэлт"
   rows: [30.82, 32.64, 33.98, 35.66],                                                      // "жишиг", "цагийн", "тест", "тактик"
   optA: 42.17, optB: 44.70, fill2: 45.70, strike: 46.73, ring2: 47.39, seal: 47.83,       // "зүгээр", "өөртөө", "бэлтгэлтэй", "оролцоосой", "хүсвэл", "манайхтай"
-  swap: 49.30, s1: 50.54, s2: 52.24, h1: 55.54, h2: 56.74,                                // "Манай дээр", "ажлын", "амралтын", "1 цагаас", "2:30-аас"
+  swap: 49.30, s1: 50.54, w1: 51.32, s2: 52.24, h1: 55.54, h2: 56.74,                     // "Манай дээр", "ажлын", "өдөр", "амралтын", "1 цагаас", "2:30-аас"
+  // the weekday times (17:00 · 18:30, from Batu; she does not say them) are written in on "ажлын өдөр"
   ph1: 61.45, ph2: 61.79, luck: 63.0,                                                      // "доорх", "утасны", "Амжилт хүсье"
 };
 // captions: [start, end, text]; *word* = highlighted
@@ -203,19 +204,21 @@ function pencil2(t) {
   x = lerp(x, 700, lift); y = lerp(y, 640, lift);
   return pencil(x, y, r, 300, clamp(inn * 3) * (1 - lift));
 }
-function seal(t) {
-  const u = (t - T.seal) / 0.24; if (u <= 0) return '';
+function seal(t, at = T.seal, x = 700, y = 520, r = -12) {
+  const u = (t - at) / 0.24; if (u <= 0) return '';
   const sc = lerp(1.9, 1, easeIn(Math.min(1, u)));
-  return `<div class="seal" style="left:700px;top:520px;transform:rotate(-12deg) scale(${sc.toFixed(3)});opacity:${clamp(u * 3).toFixed(3)}">
+  return `<div class="seal" style="left:${x}px;top:${y}px;transform:rotate(${r}deg) scale(${sc.toFixed(3)});opacity:${clamp(u * 3).toFixed(3)}">
     <img src="assets/hml-tree.png"><div>HML<br>ACADEMY</div></div>`;
 }
 // 5 · the classes: weekdays and weekends, weekend times as she says them
+// the times sit in one column (x 466) so the weekday and weekend rows line up
+const hhmm = (x, y, text, p) => `<b class="abs" style="left:${x}px;top:${y}px;font:900 40px/76px Montserrat;color:${ORANGE};white-space:nowrap;${reveal(p)}">${text}</b>`;
 function card6(t, done) {
-  const s1 = done ? 1 : (t - T.s1) / 0.35, s2 = done ? 1 : (t - T.s2) / 0.35, h1 = done ? 1 : (t - T.h1) / 0.4, h2 = done ? 1 : (t - T.h2) / 0.4;
-  return `${bub(34, 84, '', s1)}<div class="abs" style="left:116px;top:76px;font:800 40px/76px Manrope">Ажлын өдөр</div>
-    ${bub(34, 174, '', s2)}<div class="abs" style="left:116px;top:166px;font:800 40px/76px Manrope;white-space:nowrap">Амралтын өдөр
-      <b style="display:inline-block;font:900 40px Montserrat;color:${ORANGE};${reveal(h1)}">13:00</b>
-      <b style="display:inline-block;font:900 40px Montserrat;color:${ORANGE};${reveal(h2)}">· 14:30</b></div>`;
+  const v = (at, d) => done ? 1 : (t - at) / d;
+  return `${bub(34, 84, '', v(T.s1, 0.35))}<div class="abs" style="left:116px;top:76px;font:800 40px/76px Manrope">Ажлын өдөр</div>
+    ${hhmm(466, 76, '17:00 · 18:30', v(T.w1, 0.6))}
+    ${bub(34, 174, '', v(T.s2, 0.35))}<div class="abs" style="left:116px;top:166px;font:800 40px/76px Manrope;white-space:nowrap">Амралтын өдөр</div>
+    ${hhmm(466, 166, '13:00', v(T.h1, 0.4))}${hhmm(592, 166, '· 14:30', v(T.h2, 0.4))}`;
 }
 
 function cards(t) {
@@ -245,8 +248,7 @@ function cards(t) {
   // 7: the contact card, then the phone numbers on pencils
   p = place(t, R6, CUT[4]);
   if (p) {
-    g += sheet(p.R, 0, p.dy, 'ХОЛБОО БАРИХ<i>· @hml_english</i>', card6(t, true)
-      + `<div class="luck" style="left:372px;top:70px;font-size:62px;transform:rotate(-5deg);${reveal((t - T.luck) / 0.6)}">Амжилт хүсье!</div>`);
+    g += sheet(p.R, 0, p.dy, 'ХОЛБОО БАРИХ<i>· @hml_english</i>', card6(t, true));
     [[T.ph1, '9930 4451', 64, 528, -1.5], [T.ph2, '8888 3351', 120, 626, 1]].forEach(([at, num, x, y, r]) => {
       const u = (t - at) / 0.5; if (u <= 0) return;
       const dx = -900 * (1 - backOut(u, 1.3));
@@ -254,6 +256,7 @@ function cards(t) {
         <svg width="86" height="84" viewBox="0 0 86 84"><path d="M0 42L86 0v84z" fill="#efcf9c"/><path d="M0 42l26-12.7v25.4z" fill="#2f343d"/></svg>
         <div class="body">${num}</div><div class="fer"></div><div class="era"></div></div>`;
     });
+    g += seal(t, T.luck, 762, 536, 10);                                                    // "Амжилт хүсье": the HML seal signs it off
   }
   return g + (t < CUT[0] ? pencil1(t) : '') + pencil2(t);
 }
@@ -271,7 +274,7 @@ function caption(t) {
 // the cue list for the music (audio/score.py)
 export const EV = (() => {
   const ev = [['hl1', T.hl1], ['hl2', T.hl2], ['fill1', T.fill1], ['ring1', T.ring1], ['kang', T.kang], ['hippo', T.hippo], ['stamp', T.stamp], ['sub', T.sub],
-    ['optA', T.optA], ['optB', T.optB], ['fill2', T.fill2], ['ring2', T.ring2], ['seal', T.seal], ['swap', T.swap], ['s1', T.s1], ['s2', T.s2], ['h1', T.h1], ['h2', T.h2],
+    ['optA', T.optA], ['optB', T.optB], ['fill2', T.fill2], ['ring2', T.ring2], ['seal', T.seal], ['swap', T.swap], ['s1', T.s1], ['w1', T.w1], ['s2', T.s2], ['h1', T.h1], ['h2', T.h2],
     ['ph1', T.ph1], ['ph2', T.ph2], ['luck', T.luck]];
   CUT.forEach((c, i) => ev.push([`cut${i + 1}`, c]));
   T.rows.forEach((r, i) => ev.push([`row${i + 1}`, r]));

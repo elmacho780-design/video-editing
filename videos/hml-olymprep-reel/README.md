@@ -19,8 +19,11 @@ It is one 64.5 s selfie take, edited with our usual process: a board of three lo
   - **Cut 2, "Бид":** "БИД ЗААНА · 4 чадвар": Жишиг даалгавар, Цагийн менежмент (with a stopwatch), Тест бөглөх стратеги, Тактик. Each is written in as she says it, its bubble shaded and ticked in red.
   - **Cut 3, "тэгэхээр":** "АСУУЛТ 2 · Хүүхдээ олимпиадад яаж оролцуулах вэ?" with A "зүгээр л нэг оролцох" as she says it.
   - **Cut 4, "өөртөө итгэлтэй":** B "итгэлтэй, бэлтгэлтэй" is written in and shaded. A is struck out, B is ringed, and an HML ACADEMY seal lands on "манайхтай холбогдоорой".
-  - **"Манай дээр":** the question slides away and "ХУВААРЬ" slides in: Ажлын өдөр, then Амралтын өдөр, with 13:00 and 14:30 written as she says "1 цагаас, 2:30-аас".
-  - **Cut 5, "Хэрэв":** the same card as "ХОЛБОО БАРИХ · @hml_english". 9930 4451 and 8888 3351 roll in on pencils on "доорх утасны дугаараар", and stay to the end. "Амжилт хүсье!" is written in red pen.
+  - **"Манай дээр":** the question slides away and "ХУВААРЬ" slides in:
+    - Ажлын өдөр, with 17:00 · 18:30. Batu added these times; she does not say them, so they are written in on "ажлын өдөр".
+    - Амралтын өдөр, with 13:00 and 14:30 written as she says "1 цагаас, 2:30-аас".
+    - The times sit in one column.
+  - **Cut 5, "Хэрэв":** the same card as "ХОЛБОО БАРИХ · @hml_english". 9930 4451 and 8888 3351 roll in on pencils on "доорх утасны дугаараар", and stay to the end. On "Амжилт хүсье" the HML ACADEMY seal stamps beside them.
 - **Layout:**
   - The cards sit in the band above her head (y 236 to 710). Her hair starts at about y 730.
   - The captions sit over her top (y 1390), with every word captioned in short chunks and key words highlighted.
@@ -55,7 +58,9 @@ It is one 64.5 s selfie take, edited with our usual process: a board of three lo
 - **Places where the captions follow the transcript but Whisper hears it differently:**
   - "нээчихсэн байна" (the transcript's "neetsen bainalee"; Whisper hears "нээчихсэн байна").
   - "амралтын өдрийн анги байгаа": Whisper also hears a "гэсэн" before "анги".
-- **The weekend times:** "1 цагаас, 2:30-аас" is shown as 13:00 · 14:30.
+- **The times:**
+  - Weekend: "1 цагаас, 2:30-аас" is shown as 13:00 · 14:30.
+  - Weekday: Batu's "5:00, 18:30" is shown as 17:00 · 18:30.
 - **Claude's own words on the cards:**
   - "АСУУЛТ 1 / 2 · эцэг эхчүүдэд"
   - "Англиар чөлөөтэй ярьдаг ≠ олимпиадад амжилттай"
