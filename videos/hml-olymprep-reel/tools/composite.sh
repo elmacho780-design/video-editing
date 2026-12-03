@@ -1,17 +1,16 @@
 #!/bin/sh
-# The final file in ONE encode: the original camera file (flipped back, as it is a selfie: a lossless pixel reorder; frame for frame,
-# never re-sampled or re-coloured) with the
-# lossless graphics layer (out/overlay.mkv) laid over it, and the audio (audio/out/final.wav: her voice untouched plus the music).
+# The final file in ONE encode: the original camera file (frame for frame, never re-sampled or re-coloured) with the lossless
+# graphics layer (out/overlay.mkv) laid over it, and the audio (audio/out/final.wav: her voice untouched plus the music).
 # - The footage stays in its own YUV 4:2:0, BT.709, limited range all the way: where there are no graphics its pixels pass straight
 #   through to the encoder (the only lossy step after the camera's own).
 # - The graphics are converted from RGB with the same BT.709 limited-range matrix, so their colours match.
 # - x264 at CRF 12 (visually lossless even in fast movement), High profile, constant 30 fps, tagged BT.709 like the source.
 # Run from the project folder: sh tools/composite.sh
 set -e
-OUT=renders/hml-tap-reel.mp4; mkdir -p renders
+OUT=renders/hml-olymprep-reel.mp4; mkdir -p renders
 N=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 out/overlay.mkv)
 ffmpeg -nostdin -hide_banner -loglevel error -y -i src/take.mov -i out/overlay.mkv -i audio/out/final.wav -filter_complex \
-  "[0:v]hflip,trim=end_frame=$N,setpts=N/30/TB[base];\
+  "[0:v]trim=end_frame=$N,setpts=N/30/TB[base];\
 [1:v]setpts=N/30/TB,scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuva420p[ov];\
 [base][ov]overlay=format=yuv420:alpha=straight:eof_action=pass,format=yuv420p[v]" \
   -map "[v]" -map 2:a -c:v libx264 -preset slow -crf 12 -tune film -profile:v high -level:v 4.2 -pix_fmt yuv420p -r 30 -g 60 \
