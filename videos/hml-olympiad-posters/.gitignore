@@ -4,6 +4,6 @@ frames/
 out/
 audio/*.wav
 audio/out/
-renders/*.mp4
+renders/
 node_modules/
 stills/*.jpg

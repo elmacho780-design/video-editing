@@ -2,7 +2,32 @@
 
 Three separate animated posters (9:16, 1080x1920, about 12-15 s each): registration for the olympiad has opened, and HML's olympiad-prep class is enrolling.
 
-**Status:** look board sent (`stills/board_0.jpg`), waiting for Batu to pick a look. Nothing is animated yet.
+**Status:** Batu picked look B, **Gold medal**. All three are animated (`src/medal.js`) and scored (`audio/score.py`).
+- Finals: `renders/hml-<o>-poster.mp4` (15 s, 30 fps, music at -25 LUFS to leave room for Batu's voice-over).
+- Also in `renders/`: the music alone (`hml-<o>-music.wav`) for mixing the voice-over, and the last frame as a still poster (`hml-<o>-poster.png`).
+- `renders/` is not in git: the files show the olympiad logos.
+
+## Rebuild (from this folder; `LIB=~/lemo-opuscar`)
+1. Put the three logos back in `assets/ext/` (`hippo.png`, `kgl.jpg`, `silverzone.jpg`).
+2. Cues for the music: `node $LIB/core/render/events.mjs <abs path> --q 'view=medal&o=hippo' --size 1080x1920 --out <abs path>/edit/events_hippo.json` (and `kgl`, `silverzone`).
+3. Music: `$LIB/.venv/bin/python audio/score.py`.
+4. Picture: `node $LIB/core/render/video.mjs <abs path> --fps 30 --q 'view=medal&o=hippo' --size 1080x1920 --out <abs path>/out/video_hippo.mp4` (each olympiad).
+5. Mux: `sh tools/mux.sh`.
+
+## The animation (`src/medal.js`, cues on a 120 BPM grid)
+| Time | What happens |
+|---|---|
+| 0–0.5 s | The medal falls in on its ribbon, lands with a bell, swings, and a confetti burst goes off |
+| 1.0 s | БҮРТГЭЛ ЭХЭЛЛЭЭ! punches in |
+| 1.5–2.5 s | The olympiad line, the pill and the extra line appear |
+| 3 s on | The stages rise as podium steps; the final step is gold, with sparkles |
+| 7 s | The HML plate rises and the tree blooms |
+| 7.5 s | ЭЛСЭЛТ АВЧ БАЙНА lands |
+| 8–9.5 s | The class times, the phone numbers and @hml_english |
+| 10 s | The sign-off |
+| 10–15 s | Holds for the voice-over |
+
+**Music:** a light "award" cue on CC0 samples (harp, tubular bells, timpani, horn, pizzicato strings, marimba, glockenspiel, xylophone, triangle), one key per poster (Hippo D, KGL F, SilverZone E-flat). It resolves at 13 s and rings out. It is one linear gain to -25 LUFS, with no limiter.
 
 ## Looks (`src/looks.js`)
 - **A · Boarding pass:** the olympiad as a trip, with a dot map (Natural Earth land, `data/map.json`) and the flight from Ulaanbaatar to the final. The dates are on the ticket, and HML is the check-in stub.
