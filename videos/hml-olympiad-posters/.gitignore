@@ -1,0 +1,9 @@
+assets/ext/
+ref/
+frames/
+out/
+audio/*.wav
+audio/out/
+renders/*.mp4
+node_modules/
+stills/*.jpg
