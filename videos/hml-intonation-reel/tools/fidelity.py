@@ -1,16 +1,15 @@
-"""Quality check of the final file against the original camera file. Answers three questions:
+"""Quality check of the final file against the original phone file (scaled to 1080x1920 with the same Lanczos filter as the composite). Answers three questions:
 1. Is the footage unchanged? PSNR (luma) of every output frame against the same source frame, measured only on the pixels the
    graphics layer leaves fully transparent. Over 45 dB is visually lossless; the camera's own HEVC is the reference.
 2. Is every frame in its place? For every 5th frame, the source frame that matches best must be the same frame (no drops, no
    duplicates, no offset), and no two consecutive output frames of the take may be identical where the source frames differ.
 3. Is the sound in sync? The cross-correlation of the final audio with the source audio must peak at 0 ms.
 Optional: --compare other.mp4 [frames] measures another encode of the same take the same way (e.g. a simulation of the old pipeline).
-The take's own five cuts are under full-screen graphics, so those frames are not measured (nothing of the footage shows).
-Run from the project folder: $LIB/.venv/bin/python tools/fidelity.py [renders/hml-olymprep-reel.mp4] [--compare file.mp4 N]"""
+Run from the project folder: $LIB/.venv/bin/python tools/fidelity.py [renders/hml-intonation-reel.mp4] [--compare file.mp4 N]"""
 import sys, subprocess, numpy as np
-W, H, NSRC = 1080, 1920, 1936
+W, H, NSRC = 1080, 1920, 690
 FS = W * H
-args = sys.argv[1:]; final = args[0] if args and not args[0].startswith('--') else 'renders/hml-olymprep-reel.mp4'
+args = sys.argv[1:]; final = args[0] if args and not args[0].startswith('--') else 'renders/hml-intonation-reel.mp4'
 
 def pipe(cmd):
     return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=FS * 4)
@@ -23,7 +22,7 @@ gray = ['-f', 'rawvideo', '-pix_fmt', 'gray', '-']
 psnr = lambda a, b, m: 10 * np.log10(255 ** 2 / max(((a[m].astype(np.float32) - b[m]) ** 2).mean(), 1e-6))
 
 def measure(path, n, with_mask=True):
-    src = frames(pipe(['ffmpeg', '-nostdin', '-i', 'src/take.mov', '-frames:v', str(n)] + gray))
+    src = frames(pipe(['ffmpeg', '-nostdin', '-i', 'src/take.mp4', '-vf', 'scale=1080:1920:flags=lanczos+accurate_rnd+full_chroma_int', '-frames:v', str(n)] + gray))
     out = frames(pipe(['ffmpeg', '-nostdin', '-i', path, '-frames:v', str(n)] + gray))
     ova = frames(pipe(['ffmpeg', '-nostdin', '-i', 'out/overlay.mkv', '-vf', 'alphaextract', '-frames:v', str(n)] + gray)) if with_mask else None
     res, prev_s, prev_o, align_bad, frozen = [], None, None, [], []
@@ -56,10 +55,10 @@ print(f'   PSNR on untouched pixels: mean {v.mean():.1f} dB, min {v.min():.1f} d
 print(f'2. frame order: {len(align_bad)} misplaced frames {align_bad[:5]}; {len(frozen)} frozen frames {frozen[:10]}')
 sr = 8000
 def audio(path):
-    b = subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-i', path, '-af', 'pan=mono|c0=c0', '-ar', str(sr), '-t', '64', '-f', 'f32le', '-'], capture_output=True).stdout
+    b = subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-i', path, '-af', 'pan=mono|c0=c0', '-ar', str(sr), '-t', '23', '-f', 'f32le', '-'], capture_output=True).stdout
     return np.frombuffer(b, np.float32)
-x, y = audio('src/take.mov'), audio(final); L = min(len(x), len(y)); x, y = x[:L] - x[:L].mean(), y[:L] - y[:L].mean()
-lag = np.argmax(np.correlate(y[sr * 2:sr * 62], x[sr * 2 - 400:sr * 62 + 400], 'valid')) - 400
+x, y = audio('src/take.mp4'), audio(final); L = min(len(x), len(y)); x, y = x[:L] - x[:L].mean(), y[:L] - y[:L].mean()
+lag = np.argmax(np.correlate(y[sr * 1:sr * 21], x[sr * 1 - 400:sr * 21 + 400], 'valid')) - 400
 print(f'3. audio sync: offset {lag * 1000 / sr:+.1f} ms')
 n = subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames,r_frame_rate', '-of', 'csv=p=0', final], capture_output=True, text=True).stdout.strip()
 print(f'   output frames, rate: {n}')
