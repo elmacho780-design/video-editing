@@ -1,4 +1,4 @@
-// One look's poster: ?view=poster&look=a|b|c (for now the final frame; the chosen look is animated after Batu picks it).
+// One look's poster as a still: ?view=poster&look=a|b|c (the final frame). The chosen look A is animated in src/window.js.
 import { LOOKS } from './looks.js';
 export const DUR = 1;
 let st;
