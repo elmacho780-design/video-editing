@@ -1,5 +1,5 @@
-// Style frames: ?view=frames&look=a|b|c. t = 0..4 shows that beat of the look on its frame of the take (as filmed: the book's
-// text reads the right way round, so it is not mirrored). Beats 3 and 4 use the table shot with its camera move (tools/camera.py).
+// Style frames: ?view=frames&look=a|b|c. t = 0..4 shows that beat of the look on its frame of the take (as filmed, mirrored: the
+// edit (src/edit.js) flips the take back). Beats 3 and 4 used the table shot with its camera move (tools/camera.py).
 import { LOOKS, BEATS } from './looks.js';
 export const DUR = 5;
 let st, L;

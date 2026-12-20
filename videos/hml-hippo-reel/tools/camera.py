@@ -2,7 +2,9 @@
 "zooming in n stuff, cool camera movement". The moves are digital (the take is 1080x1920, so every zoom enlarges it), done on the
 decoded YUV 4:2:0 planes with Lanczos and sub-pixel precision (no stepping), with real motion blur on the fast moves (the frame is
 averaged over sub-frame positions, a 180-degree shutter). Frames with no move are passed through byte for byte. Zoom stays at or
-under 1.5x so the picture stays sharp enough.
+under about 1.5x so the picture stays sharp enough.
+The take was filmed mirrored (the front camera: the Hippo books read backwards), so it is flipped back first, in the decode (an
+exact swap of pixels, nothing re-sampled). All coordinates here are in the flipped frame.
 
   26.4  the whip pan lands and the camera carries on into a push-in onto her (1.0 -> 1.22)
   then  a slow drift in while she talks about the placement test
@@ -22,7 +24,7 @@ import numpy as np, cv2
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src', 'take.mov')
 W, H, FPS, N = 1080, 1920, 30, 1362
-FACE = (565, 990)                       # her face in the table shot (source pixels); head top ~865, the books ~(465, 1570)
+FACE = (515, 990)                       # her face in the table shot (flipped source pixels); head top ~865, the books ~(615, 1570)
 
 def ease_out(p): return 1 - (1 - p) ** 3
 def ease_io(p): return 4 * p ** 3 if p < 0.5 else 1 - (-2 * p + 2) ** 3 / 2
@@ -37,11 +39,11 @@ KEYS = [
     (33.36, 1.30, *fc(1.30, 1060), ease_io),
     (33.58, 1.38, *fc(1.38, 1050), ease_out),   # "26"
     (33.80, 1.38, *fc(1.38, 1050), lin),
-    (34.02, 1.46, *fc(1.46, 1040, 545), ease_out),   # "27"
-    (35.62, 1.48, *fc(1.48, 1040, 545), lin),
-    (36.40, 1.16, *fc(1.16, 1010, 470), ease_io),   # "2-оос 6 цагийн": pull back and slide
-    (41.70, 1.30, *fc(1.30, 1060, 520), ease_io),   # a slow push in
-    (43.78, 1.34, *fc(1.34, 1060, 535), ease_io),
+    (34.02, 1.46, *fc(1.46, 1040, 535), ease_out),   # "27"
+    (35.62, 1.48, *fc(1.48, 1040, 535), lin),
+    (36.40, 1.16, *fc(1.16, 1010, 610), ease_io),   # "2-оос 6 цагийн": pull back and slide
+    (41.70, 1.30, *fc(1.30, 1060, 560), ease_io),   # a slow push in
+    (43.78, 1.34, *fc(1.34, 1060, 545), ease_io),
     (43.96, 1.50, *fc(1.50, 1085, 540), ease_out),  # "будаа": the crash zoom
     (45.40, 1.53, *fc(1.53, 1085, 540), lin),
 ]
@@ -109,7 +111,7 @@ def decode(t0=None, t1=None):
     if t0 is not None: cmd += ['-ss', f'{t0:.4f}']
     cmd += ['-i', SRC]
     if t1 is not None: cmd += ['-t', f'{t1 - t0:.4f}']
-    cmd += ['-map', '0:v', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-']
+    cmd += ['-map', '0:v', '-vf', 'hflip', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-']   # flipped back (it was filmed mirrored)
     return subprocess.Popen(cmd, stdout=subprocess.PIPE)
 
 FB = W * H * 3 // 2

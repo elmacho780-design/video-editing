@@ -5,26 +5,32 @@
    duplicates, no offset), and no two consecutive output frames of the take may be identical where the source frames differ.
 3. Is the sound in sync? The cross-correlation of the final audio with the source audio must peak at 0 ms.
 Optional: --compare other.mp4 [frames] measures another encode of the same take the same way (e.g. a simulation of the old pipeline).
-The take's own five cuts are under full-screen graphics, so those frames are not measured (nothing of the footage shows).
-Run from the project folder: $LIB/.venv/bin/python tools/fidelity.py [renders/hml-olymprep-reel.mp4] [--compare file.mp4 N]"""
+The reference for every frame is tools/camera.py pipe: the camera file flipped back (it was filmed mirrored; an exact swap of
+pixels), with the camera moves on the table shot. Up to 26.4 s that is the camera's own frame untouched; from there it is the moved
+frame, so the PSNR there measures only the final encode, and the moves are checked by eye. The end card (after the take) has no footage.
+Run from the project folder: $LIB/.venv/bin/python tools/fidelity.py [renders/hml-hippo-reel.mp4]"""
 import sys, subprocess, numpy as np
-W, H, NSRC = 1080, 1920, 1936
+W, H, NSRC = 1080, 1920, 1362
+import os
+PY = os.path.join(os.environ.get('LIB', '/root/lemo-opuscar'), '.venv', 'bin', 'python')
 FS = W * H
-args = sys.argv[1:]; final = args[0] if args and not args[0].startswith('--') else 'renders/hml-olymprep-reel.mp4'
+args = sys.argv[1:]; final = args[0] if args and not args[0].startswith('--') else 'renders/hml-hippo-reel.mp4'
 
 def pipe(cmd):
     return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=FS * 4)
-def frames(p):
+def frames(p, step=FS):
     while True:
-        b = p.stdout.read(FS)
-        if len(b) < FS: return
-        yield np.frombuffer(b, np.uint8).reshape(H, W)
+        b = p.stdout.read(step)
+        if len(b) < step: return
+        yield np.frombuffer(b[:FS], np.uint8).reshape(H, W)                 # the luma plane
 gray = ['-f', 'rawvideo', '-pix_fmt', 'gray', '-']
 psnr = lambda a, b, m: 10 * np.log10(255 ** 2 / max(((a[m].astype(np.float32) - b[m]) ** 2).mean(), 1e-6))
 
 def measure(path, n, with_mask=True):
-    src = frames(pipe(['ffmpeg', '-nostdin', '-i', 'src/take.mov', '-frames:v', str(n)] + gray))
-    out = frames(pipe(['ffmpeg', '-nostdin', '-i', path, '-frames:v', str(n)] + gray))
+    src = frames(pipe([PY, 'tools/camera.py', 'pipe']), FS * 3 // 2)
+    # the final is read as its own YUV planes (the luma, limited range, like the reference), never converted to 'gray' (which
+    # stretches the range and would make every pixel differ)
+    out = frames(pipe(['ffmpeg', '-nostdin', '-i', path, '-frames:v', str(n), '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-']), FS * 3 // 2)
     ova = frames(pipe(['ffmpeg', '-nostdin', '-i', 'out/overlay.mkv', '-vf', 'alphaextract', '-frames:v', str(n)] + gray)) if with_mask else None
     res, prev_s, prev_o, align_bad, frozen = [], None, None, [], []
     hist = []
@@ -56,10 +62,11 @@ print(f'   PSNR on untouched pixels: mean {v.mean():.1f} dB, min {v.min():.1f} d
 print(f'2. frame order: {len(align_bad)} misplaced frames {align_bad[:5]}; {len(frozen)} frozen frames {frozen[:10]}')
 sr = 8000
 def audio(path):
-    b = subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-i', path, '-af', 'pan=mono|c0=c0', '-ar', str(sr), '-t', '64', '-f', 'f32le', '-'], capture_output=True).stdout
+    b = subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-i', path, '-af', 'pan=mono|c0=c0', '-ar', str(sr), '-f', 'f32le', '-'], capture_output=True).stdout
     return np.frombuffer(b, np.float32)
+from scipy.signal import correlate
 x, y = audio('src/take.mov'), audio(final); L = min(len(x), len(y)); x, y = x[:L] - x[:L].mean(), y[:L] - y[:L].mean()
-lag = np.argmax(np.correlate(y[sr * 2:sr * 62], x[sr * 2 - 400:sr * 62 + 400], 'valid')) - 400
+c = correlate(y.astype(np.float64), x.astype(np.float64), 'full', method='fft'); lag = int(np.argmax(c)) - (L - 1)   # the whole take
 print(f'3. audio sync: offset {lag * 1000 / sr:+.1f} ms')
 n = subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames,r_frame_rate', '-of', 'csv=p=0', final], capture_output=True, text=True).stdout.strip()
 print(f'   output frames, rate: {n}')
