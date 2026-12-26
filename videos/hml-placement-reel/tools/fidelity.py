@@ -5,15 +5,14 @@
    duplicates, no offset), and no two consecutive output frames of the take may be identical where the source frames differ.
 3. Is the sound in sync? The cross-correlation of the final audio with the source audio must peak at 0 ms.
 Optional: --compare other.mp4 [frames] measures another encode of the same take the same way.
-The reference for every frame is the camera file decoded and flipped back (it was filmed mirrored; a flip is an exact swap of
-pixels), so it is the camera's own frame untouched. The end card (after the take) has no footage.
-Run from the project folder: $LIB/.venv/bin/python tools/fidelity.py [renders/hml-ielts-reel.mp4]"""
+The reference for every frame is the camera file decoded as it is (kept as filmed), so it is the camera's own frame untouched. The end card (after the take) has no footage.
+Run from the project folder: $LIB/.venv/bin/python tools/fidelity.py [renders/hml-placement-reel.mp4]"""
 import sys, subprocess, numpy as np
-W, H, NSRC = 1080, 1920, 639
+W, H, NSRC = 1080, 1920, 1452
 import os
 PY = os.path.join(os.environ.get('LIB', '/root/lemo-opuscar'), '.venv', 'bin', 'python')
 FS = W * H
-args = sys.argv[1:]; final = args[0] if args and not args[0].startswith('--') else 'renders/hml-ielts-reel.mp4'
+args = sys.argv[1:]; final = args[0] if args and not args[0].startswith('--') else 'renders/hml-placement-reel.mp4'
 
 def pipe(cmd):
     return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=FS * 4)
@@ -26,7 +25,7 @@ gray = ['-f', 'rawvideo', '-pix_fmt', 'gray', '-']
 psnr = lambda a, b, m: 10 * np.log10(255 ** 2 / max(((a[m].astype(np.float32) - b[m]) ** 2).mean(), 1e-6))
 
 def measure(path, n, with_mask=True):
-    src = frames(pipe(['ffmpeg', '-nostdin', '-i', 'src/take.mov', '-vf', 'hflip', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-']), FS * 3 // 2)
+    src = frames(pipe(['ffmpeg', '-nostdin', '-i', 'src/take.mov', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-']), FS * 3 // 2)
     # the final is read as its own YUV planes (the luma, limited range, like the reference), never converted to 'gray' (which
     # stretches the range and would make every pixel differ)
     out = frames(pipe(['ffmpeg', '-nostdin', '-i', path, '-frames:v', str(n), '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-']), FS * 3 // 2)
