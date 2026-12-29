@@ -12,15 +12,15 @@
 import { food } from './food.js';
 
 export const NAVY = '#14295a', ORANGE = '#f2581f', AMBER = '#ffb02e', CREAM = '#fbf6ec', INK = '#0d1c40';
-// the eight idioms: k = the drawing, w = the food word she says, mn = its Mongolian, id = the idiom, m = its meaning (her words)
+// the eight idioms: k = the drawing (pk = the plain food's drawing, if not k's), w = the food word she says, mn = its Mongolian, id = the idiom, m = its meaning (her words)
 export const I = [
   { k: 'cheese', w: 'cheese', mn: 'бяслаг', id: 'big cheese', m: 'нөлөө бүхий чухал хүн' },
   { k: 'egg', w: 'egg', mn: 'өндөг', id: 'bad egg', m: 'муу санаатай, таагүй хүн' },
-  { k: 'candy', w: 'candy', mn: 'чихэр', id: 'eye candy', m: 'харахад сэтгэл татам, царайлаг хүн эсвэл гоё зүйл' },
+  { k: 'candy', w: 'candy', mn: 'чихэр', id: 'eye candy', m: 'харахад үнэхээр сэтгэл татам, царайлаг хүн эсвэл гоё зүйл' },
   { k: 'cookie', w: 'cookie', mn: 'жигнэмэг', id: 'smart cookie', m: 'ухаалаг, сэргэлэн хүн' },
-  { k: 'nuts', w: 'nuts', mn: 'самар', id: 'go nuts', m: 'удирдлагаа алдах, догдлох, баярлах' },
+  { k: 'nuts', w: 'nuts', mn: 'самар', id: 'go nuts', m: 'удирдлагаа алдах эсвэл догдлох, баярлах' },
   { k: 'butter', w: 'butter', mn: 'цөцгийн тос', id: 'butterfingers', m: 'юмаа алдаж унагаад байдаг, салан баавгай' },
-  { k: 'bread', w: 'butter', mn: 'цөцгийн тос', id: 'bread and butter', m: 'амьжиргааны гол эх үүсвэр, үндсэн орлого' },
+  { k: 'bread', pk: 'butter', w: 'butter', mn: 'цөцгийн тос', id: 'bread and butter', m: 'амьжиргааны гол эх үүсвэр, үндсэн орлого' },
   { k: 'ice', w: 'ice', mn: 'мөс', id: 'break the ice', m: '???' },
 ];
 export const T = {
