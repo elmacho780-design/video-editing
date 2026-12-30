@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>HML homophones Reel</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="src/base.css">
+</head><body><div id="stage"></div>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const view = q.get('view') || 'frames';
+await Promise.all(['900 80px Montserrat', '800 80px Montserrat', '800 40px Manrope', '700 40px Manrope', '600 40px Manrope', '600 60px Caveat',
+  '400 80px "Tilt Neon"', '600 40px "Noto Sans"', '800 40px "Noto Sans"', '800 80px Rubik', '900 80px Rubik', '800 80px "Roboto Slab"']
+  .map((f) => document.fonts.load(f, 'WEAK week flower HOMOPHONES ижил дуудлагатай үгс ҮӨ үө 0123456789 @hml_english /wiːkəɪʊˈ/ ? !')));
+const mod = await import(`./src/${view}.js`);
+window.DUR = mod.DUR || 1;
+if (mod.init) await mod.init(q);
+window.render = (t) => mod.frame(t, q);
+await window.render(+(q.get('t') || 0));
+window.READY = true;
+</script></body></html>
