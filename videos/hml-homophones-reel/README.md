@@ -1,6 +1,7 @@
 # HML homophones Reel
 
-**Status:** three looks made as style frames (`stills/board_0.jpg`), waiting for Batu to choose one. Nothing is animated yet.
+**Status:** finished in look A "Neon sign" (Batu chose it from the three on `stills/board_0.jpg`). Final: `renders/hml-homophones-reel.mp4`
+(21.2 s, 54 MB, not in git: rebuild below).
 
 The take: one 16.5 s selfie take in the office at night (HEVC 1080x1920, 496 frames at 30 fps, AAC 44.1 kHz dual-mono, -19.1 LUFS, no cuts).
 It came through CapCut/Dreamina (Lavf, `te_is_reencode`); `src/take.mov` is not in git (Batu's Drive link). She says eight pairs of
@@ -58,6 +59,36 @@ English homophones, one word a second, and nothing else:
 
 In all three scores, both words of a pair get the same note, because they sound the same.
 
+## The edit (look A, `src/edit.js`)
+
+- **The sign** (smoked navy glass above her head, on from the first frame): HOMOPHONES, ижил дуудлагатай үгс and the pair number n/8.
+  Each word is a glass tube that fills with light left to right as she says it (2 frames early), flickers as it catches, and hums;
+  its twin waits in dark glass underneath and lights when she says it. The letters that differ are amber and underlined, and pulse once
+  after the twin lights. The meanings light 0.1 s after each word, the sound (IPA) 0.3 s after the first.
+- **Between pairs** (0.2 s before her next first word): the tubes flicker off and the glass is rewired to the next pair.
+- **The picture** (x 50-330, y 732-1012, on the dark window): one neon line that draws itself on with the first word and re-bends into the
+  twin's picture on the second.
+- **The end** (16.45 s, after her last word and smile): the sign switches off and the room goes dark; a neon wall lights row by row:
+  8 HOMOPHONES, the eight pairs with their pictures, the HML tree, @hml_english, Хадгалаад аваарай! Her take's last frame is held under it.
+- `?view=edit&bg=1` shows the edit over flipped frames from `frames/cam_<n>.jpg` for checks.
+
+## The score (`audio/score.py`)
+
+An original late-night groove in C on CC0 samples (vibraphone, electric bass, muted electric guitar, shaker, cajón, glockenspiel,
+triangle): one bar per pair, her first word on beat 1 and its twin on beat 3, so the bars stretch with her (98-135 BPM).
+Chords Dm9 G13 Cmaj9 A7(b9) | Dm9 G13 Em7 A7. Each word gets a vibraphone note with a glockenspiel sparkle as its tube lights, the SAME
+note for both words of a pair (F E D C# E F G A across the eight). At the end the band stops on a low Dm9 as the room goes dark, the wall
+lights on a glockenspiel arpeggio over G13, the tree lands on Cmaj9 and the groove carries on softly to a little button.
+The music sits at one level, 18 dB under her speech (no ducking), and lifts 10 dB for the end card. Her voice is the take's own track,
+untouched; nothing had to dip (the sum peaks at -2.6 dBFS, as her recording does).
+
+## Checks (`tools/fidelity.py`)
+
+- PSNR on the pixels the graphics leave alone: mean 49.2 dB, min 47.5 dB, no frame under 45 dB (494 of 496 measured).
+- 0 misplaced or frozen frames; audio sync +0.0 ms; 636 frames at 30 fps.
+- Loudness -19.4 LUFS, peak -2.6 dBFS: the take's own level (-19.1 LUFS), since her voice is not re-levelled. Instagram's -14 would
+  need a gain on her voice; one gain can be added if Batu wants it louder.
+
 ## For Batu to check
 
 - **Which look:** A, B or C.
@@ -68,9 +99,9 @@ In all three scores, both words of a pair get the same note, because they sound 
 - **The sounds:** in British IPA (/ˈflaʊə/, /hɪə/); American would be /ˈflaʊər/, /hɪr/.
 - **The end card:** it has @hml_english but no phone numbers (it is a lesson, not an ad); they can be added.
 - **The flip** (see above).
-- **Length:** the take is 16.5 s; with the end card about 20 s.
+- **Loudness:** kept at the take's own level (-19.4 LUFS); see Checks.
 
-## Rebuild the style frames
+## Rebuild
 
 ```
 LIB=~/lemo-opuscar; P=$PWD   # this folder
@@ -78,4 +109,10 @@ LIB=~/lemo-opuscar; P=$PWD   # this folder
 #   (5 digits; n = 14 34 105 186 300 495)
 cd $LIB && for L in a b c; do node core/render/still.mjs $P 0 1 2 3 4 5 --size 1080x1920 --q "view=frames&look=$L" --out $P/stills/src --prefix ${L}_; done
 node core/render/still.mjs $P 0 --size 2940x3290 --q 'view=board' --out $P/stills --prefix board_
+# the final
+node core/render/events.mjs $P --q 'view=edit' --size 1080x1920 --out $P/edit/events.json   # the cues (window.EV)
+cd $P && $LIB/.venv/bin/python audio/score.py          # audio/out/final.wav
+node tools/overlay.mjs . --workers 4                    # out/overlay.mkv, lossless with alpha (~2.5 min)
+sh tools/composite.sh                                   # renders/hml-homophones-reel.mp4, one encode, flipped back
+$LIB/.venv/bin/python tools/fidelity.py                 # the checks
 ```

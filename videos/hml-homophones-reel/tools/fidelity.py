@@ -6,13 +6,13 @@
 3. Is the sound in sync? The cross-correlation of the final audio with the source audio must peak at 0 ms.
 Optional: --compare other.mp4 [frames] measures another encode of the same take the same way.
 The reference for every frame is the camera file decoded and flipped back (it was filmed mirrored), so it is the camera's own frame, its pixels swapped left to right. The end card (after the take) has no footage.
-Run from the project folder: $LIB/.venv/bin/python tools/fidelity.py [renders/hml-idioms-reel.mp4]"""
+Run from the project folder: $LIB/.venv/bin/python tools/fidelity.py [renders/hml-homophones-reel.mp4]"""
 import sys, subprocess, numpy as np
-W, H, NSRC = 1080, 1920, 1619
+W, H, NSRC = 1080, 1920, 496
 import os
 PY = os.path.join(os.environ.get('LIB', '/root/lemo-opuscar'), '.venv', 'bin', 'python')
 FS = W * H
-args = sys.argv[1:]; final = args[0] if args and not args[0].startswith('--') else 'renders/hml-idioms-reel.mp4'
+args = sys.argv[1:]; final = args[0] if args and not args[0].startswith('--') else 'renders/hml-homophones-reel.mp4'
 
 def pipe(cmd):
     return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=FS * 4)
