@@ -6,7 +6,8 @@
 3. Is the sound in sync? The cross-correlation of the final audio with the source audio must peak at 0 ms.
 Optional: --compare other.mp4 [frames] measures another encode of the same take the same way.
 The reference for every frame is the camera file decoded and flipped back (it was filmed mirrored), so it is the camera's own frame, its pixels swapped left to right. The end card (after the take) has no footage.
-Run from the project folder: $LIB/.venv/bin/python tools/fidelity.py [renders/hml-cooking-reel.mp4]"""
+Run from the project folder: $LIB/.venv/bin/python tools/fidelity.py [renders/hml-cooking-reel.mp4]
+The pass (y < 800) is left out: the stock clips are laid into its window, so those pixels are not her footage."""
 import sys, subprocess, numpy as np
 W, H, NSRC = 1080, 1920, 1508
 import os
@@ -35,6 +36,7 @@ def measure(path, n, with_mask=True):
     for i, (s, o) in enumerate(zip(src, out)):
         a = next(ova) if ova else None
         m = (a == 0) if a is not None else np.ones_like(s, bool)
+        m[:800] = False                                                   # the pass and its window (the stock clips)
         cover = 1 - m.mean()
         if m.mean() > 0.2: res.append((i, psnr(o, s, m), cover))
         if prev_o is not None and np.array_equal(o, prev_o) and not np.array_equal(s, prev_s): frozen.append(i)

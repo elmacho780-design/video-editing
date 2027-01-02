@@ -4,8 +4,8 @@ Batu's brief: one selfie take of twelve sentences, "I am chopping the onion ... 
 format of the Reel he sent (a panel above the speaker with a real clip of the action, a sentence with a blank that fills
 as the verb is said, the translation under it). "They want real footage. Find stock footage and use them."
 
-**Stage: three looks for Batu to choose from** (`stills/board_0.jpg`, not in git because it holds frames of the stock
-clips; rebuild below). No edit yet.
+**Final: `renders/hml-cooking-reel.mp4`** (55.6 s, 147 MB, not in git: rebuild below). Batu chose look C "Order up" from
+three (`stills/board_0.jpg`, not in git because it holds frames of the stock clips).
 
 ## The take
 
@@ -16,9 +16,11 @@ clips; rebuild below). No edit yet.
 - Flipped, her hair starts at about y 765 and her eyes are at y 990: the panel sits above her head, in y 0-770, with
   its content in y 226-760 (clear of the top 220 px).
 
-## Her words (forced alignment, `tools/align.py` → `edit/words.json`)
+## Her words
 
-She says "I am", pauses 1.2-2 s, then the verb: that pause is the built-in "your turn" moment.
+Forced alignment (`tools/align.py` → `edit/words.json`) found the words; the times the edit uses (`src/edit.js`: `I`, `AM`,
+`V`, `END`) are from the voice envelope at 20 ms, which puts each "I" about 0.18 s earlier than the alignment did. She says
+"I am", pauses 1.2-2 s, then the verb: that pause is the built-in "your turn" moment. The table is the alignment's.
 
 | # | Sentence | "I" | verb | end |
 |---|---|---|---|---|
@@ -84,6 +86,44 @@ verb, the Mongolian under it, a counter n/12) in HML's own materials.
 In the edit the clip window is a plain rectangle: the clips are laid in by ffmpeg under a lossless graphics layer with
 a hole in it, in the one encode, so neither her footage nor the stock goes through the browser.
 
+## The edit (`src/edit.js`, look C "Order up")
+
+- **The pass:** a steel sheet over the top 786 px with the window cut out of it (a CSS mask, so the graphics layer is fully
+  transparent there and the stock clip shows through); a bezel and a dark frame round the hole, a heat lamp above it whose
+  warm light falls on the clip, a kitchen display under it, the order ticket on the rail at the right.
+- **A sentence:** the shutter rises on the dish as she starts "I am"; the display reads "Таны ээлж!" with the seconds left,
+  and a 14-segment bar drains from the end of her "I am" to her verb; on the verb the verb is stamped on the ticket in orange
+  (it comes down from 1.7x in 0.08 s and lands 0.03 s before her verb, the ticket jolts, the lamp flares) and the display
+  types the Mongolian in from left to right.
+- **Between sentences:** the shutter drops (0.24 s), the clip is changed under it, the old ticket is pulled up off the rail,
+  the next slides in along the rail from the right and swings to rest, the shutter rises (0.3 s). The switches are on the
+  music's grid, just before her "I", and the clip switch frames (`SF`) are exported for the composite.
+- **The end:** the last ticket is pulled off, the window's shutter closes, a steel roller door falls over the whole frame and
+  bounces (it lands at 50.30 s, just after the take ends at 50.27 s; the last frame is held under it), the bill unrolls from
+  the rail (all twelve verbs with their dictionary Mongolian, TOTAL 12 VERBS, @hml_english) and "Хадгалаад аваарай!" is
+  stamped on it.
+- **The beat grid:** each sentence is 8 beats from stamp to stamp (10 for the two longest), the stamps on the downbeat or half
+  a beat early (three pushes), a monotone cubic through those anchors: about 115-127 BPM, easing to 108 into the door.
+
+## The score (`audio/score.py`)
+
+An original busy-kitchen groove in D minor on CC0 samples: electric bass, muted electric guitar, cajón, hi-hat, shaker,
+vibraphone. Bar 1 of each sentence is the answer (the full groove); bar 2 is her question and pause (the band drops out, a
+woodblock ticks each beat of the countdown, the hi-hat runs soft sixteenths like the ticket printer, a cajón fill and the
+bass's step lead into the stamp). Chords Dm9 | G13 then Bbmaj9 | A7, so every question leans into its answer. Each stamp:
+a cajón thump, soft claps and the order bell (triangle and glockenspiel), with a vibraphone note of a tune across the twelve.
+Each shutter: a shaker roll and a soft cajón knock. The end: the door lands on Dm9 (cajón, low tom, soft cymbal), the
+bill's rows tick like a printer with a rising glockenspiel note each, the save stamp rings over A7, the last chord Dm(add9).
+The music sits 17 dB under her speech, +10 dB for the end card. Her voice is untouched.
+
+## Checks (`tools/fidelity.py`)
+
+- Footage: PSNR of her pixels (outside the pass and wherever the graphics are fully transparent) against the camera frame
+  flipped back: mean 48.7 dB, min 46.5 dB, none under 45 dB, all 1508 frames measured.
+- Frame order: 0 misplaced, 0 frozen frames. Audio sync: +0.0 ms. 1668 frames at 30 fps, 55.6 s.
+- Every clip switch falls on a frame where the shutter covers the whole window (checked at each switch).
+- Loudness: -18.4 LUFS integrated, peak -1.5 dBFS (her voice as recorded, -18.0 LUFS; not re-levelled).
+
 ## To check with Batu (Claude's Mongolian, flagged)
 
 - The twelve translations in `src/looks.js` (`S[].mn`), their highlighted verbs and dictionary forms (`md`), e.g.
@@ -102,6 +142,15 @@ for L in a b c; do node core/render/still.mjs <project> 0 1 2 3 4 5 --size 1080x
 node core/render/still.mjs <project> 0 --size 2940x3290 --q 'view=board' --out <project>/stills --prefix board_
 ```
 
-`tools/align.py` (MMS_FA forced alignment) needs torchaudio; `tools/overlay.mjs`, `composite.sh` and `fidelity.py` are
-the lossless graphics-layer pipeline from the earlier Reels, to be set up for this take (1508 frames, the stock chain)
-once a look is chosen.
+Then the edit (the lossless graphics-layer pipeline):
+
+```sh
+cd $LIB && node core/render/events.mjs <project> --q 'view=edit' --size 1080x1920 --out <project>/edit/events.json
+node <project>/tools/overlay.mjs <project> --workers 4          # out/overlay.mkv, FFV1 BGRA, 1668 frames (about 3 min)
+cd <project>
+$LIB/.venv/bin/python audio/score.py                            # audio/out/music.wav, final.wav
+python3 tools/composite.py                                      # renders/hml-cooking-reel.mp4, one encode (about 3.5 min)
+$LIB/.venv/bin/python tools/fidelity.py                         # PSNR, frame order, sync
+```
+
+`tools/align.py` (MMS_FA forced alignment) needs torchaudio.
