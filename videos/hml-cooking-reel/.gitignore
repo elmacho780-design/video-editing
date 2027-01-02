@@ -1,0 +1,11 @@
+src/*.mov
+src/*.mp4
+frames/
+sheets/
+audio/*.wav
+audio/out/
+out/
+stills/
+ref/
+renders/
+stock/
